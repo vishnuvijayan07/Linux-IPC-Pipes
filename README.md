@@ -25,20 +25,91 @@ Testing the C Program for the desired output.
 
 ## C Program that illustrate communication between two process using unnamed pipes using Linux API system calls
 
+```
+ #include <stdio.h>
+ #include <unistd.h>
+ #include <string.h>
 
+int main() {
+    int fd[2];
+    pid_t pid;
+    char message[] = "Hello Monica";
+    char buffer[100];
+    pipe(fd);  // Create pipe
+    pid = fork();
+    
+    if(pid == 0) {
+        // Child - read from pipe
+        close(fd[1]);  // Close write end
+        read(fd[0], buffer, sizeof(buffer));
+        printf("Child read: %s\n", buffer);
+        close(fd[0]);
+    }
+    else {
+        // Parent - write to pipe
+        close(fd[0]);  // Close read end
+        write(fd[1], message, strlen(message)+1);
+        printf("Parent wrote: %s\n", message);
+        close(fd[1]);
+        wait(NULL);
+    }
+    return 0;
+}
 
-
+```
 
 ## OUTPUT
+<img width="596" height="95" alt="image" src="https://github.com/user-attachments/assets/ad240ad0-2602-4b6d-8132-503e54ee8548" />
 
 
 ## C Program that illustrate communication between two process using named pipes using Linux API system calls
+```
+#include <stdio.h>
+ #include <unistd.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
+ #include <fcntl.h>
+ #include <string.h>
+ #include <sys/wait.h>
+
+int main() {
+    int fd;
+    char *fifo = "myfifo";
+    char message[] = "Hello Monica";
+    char buffer[100] = {0};
+    pid_t pid;
+    
+    // Create named pipe
+    mkfifo(fifo, 0666);
+    
+    pid = fork();
+    
+    if(pid == 0) {
+        // Child process - Reader
+        fd = open(fifo, O_RDONLY);
+        read(fd, buffer, sizeof(buffer));
+        printf("Child received: %s\n", buffer);
+        close(fd);
+    } 
+    else {
+        // Parent process - Writer
+        fd = open(fifo, O_WRONLY);
+        write(fd, message, strlen(message) + 1);
+        printf("Parent sent: %s\n", message);
+        close(fd);
+        wait(NULL);
+        unlink(fifo); // Remove named pipe
+    }
+    
+  
+  return 0;
+}
 
 
 
-
-
+```
 ## OUTPUT
+<img width="610" height="92" alt="image" src="https://github.com/user-attachments/assets/6bd5a196-0a60-4e69-8c73-c2e87e431f9f" />
 
 
 # RESULT:
